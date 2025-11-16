@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up | Royal Fitness</title>
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="auth.css">
+</head>
+<body>
+  <div class="auth-container">
+    <div class="auth-box">
+      <h2>Join Royal Fitness 🏋️</h2>
+      <p>Create your account and start training</p>
+
+      <form id="signupForm">
+        <div class="input-group">
+          <i class='bx bx-user'></i>
+          <input type="text" placeholder="Full Name" required>
+        </div>
+
+        <div class="input-group">
+          <i class='bx bx-envelope'></i>
+          <input type="email" placeholder="Email" required>
+        </div>
+
+        <div class="input-group">
+          <i class='bx bx-lock'></i>
+          <input type="password" placeholder="Password" required>
+        </div>
+
+        <div class="input-group">
+          <i class='bx bx-lock-alt'></i>
+          <input type="password" placeholder="Confirm Password" required>
+        </div>
+
+        <button type="submit" class="btn">Sign Up</button>
+        <p class="switch">Already have an account? <a href="login.html">Login</a></p>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("signupForm").addEventListener("submit", function(e){
+      e.preventDefault();
+      alert("Account created successfully!");
+      window.location.href = "login.html";
+    });
+  </script>
+</body>
+</html>

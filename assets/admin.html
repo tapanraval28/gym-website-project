@@ -1,0 +1,922 @@
+3
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>GYM_ADMIN — Fixed Panel</title>
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root{
+      --sidebar-width:260px;
+      --bg: #f7f7f8;
+      --card: #ffffff;
+      --muted: #6b7280;
+      --text: #111827;
+      --border: #e5e7eb;
+      --accent: #3730a3;
+    }
+
+    /* Dark theme variables */
+    body.dark {
+      --bg: #0b1220;
+      --card: #071023;
+      --muted: #9ca3af;
+      --text: #e6eef6;
+      --border: rgba(255,255,255,0.06);
+      --accent: #9ca3ff;
+    }
+
+    html,body {
+      height:100%;
+      margin:0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .app-shell{
+      display:flex;
+      min-height:100vh;
+    }
+
+    /* SIDEBAR */
+    .sidebar{
+      width:var(--sidebar-width);
+      background:var(--card);
+      border-right:1px solid var(--border);
+      padding:22px 16px;
+      box-sizing:border-box;
+      transition: transform .28s ease, box-shadow .28s;
+    }
+    .sidebar.hidden {
+      transform: translateX(-110%);
+      box-shadow: none;
+    }
+    .brand{
+      font-weight:700;
+      font-size:20px;
+      letter-spacing:1px;
+      margin-bottom:18px;
+      color:var(--text);
+    }
+    .nav-link {
+      color:var(--text);
+      border-radius:8px;
+      padding:10px 12px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      margin-bottom:6px;
+      text-decoration:none;
+    }
+    .nav-link:hover { background: rgba(0,0,0,0.03) }
+    .nav-link.active{
+      background: linear-gradient(90deg,var(--accent), rgba(255,122,89,0.08));
+      color: var(--accent);
+      font-weight:600;
+    }
+
+    /* content area */
+    .content{
+      flex:1;
+      padding:20px 24px;
+      transition: margin-left .28s;
+    }
+
+    /* topbar */
+    .topbar{
+      height:64px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:0 12px;
+      border-bottom:1px solid var(--border);
+      margin-bottom:18px;
+      background: var(--card);
+      border-radius:8px;
+    }
+
+    .metric-card{
+      background:var(--card);
+      border-radius:10px;
+      padding:18px;
+      border:1px solid var(--border);
+      text-align:center;
+      color:var(--text);
+    }
+    .metric-card h6{ color:var(--muted); font-weight:600; margin:0; }
+    .metric-card .big{ font-size:30px; font-weight:700; margin-top:8px; }
+
+    .table-actions .btn{ padding:4px 8px; font-size:13px; }
+
+    .main-inner{ margin-top:14px; }
+
+    /* small-screen overlay */
+    .overlay {
+      position:fixed;
+      inset:0;
+      background: rgba(0,0,0,0.35);
+      display:none;
+      z-index:40;
+    }
+    .overlay.show { display:block; }
+
+    /* responsive adjustments */
+    @media (max-width:900px){
+      .sidebar{ position:fixed; left:0; top:0; bottom:0; height:100vh; z-index:50; }
+      .content{ padding:14px; }
+      .topbar{ border-radius:0; }
+    }
+
+    /* small cosmetic helpers */
+    .card p.small-muted { color:var(--muted); font-size:13px; margin:0; }
+    .btn-ghost { background: transparent; border:1px solid var(--border); color:var(--text); }
+
+    /* simple modal small adjustments so dark cards look ok */
+    body.dark .modal-content { background: var(--card); color: var(--text); border:1px solid var(--border); }
+  </style>
+</head>
+<body>
+
+  <!-- Login Page -->
+<div id="loginPage" style="height:100vh; display:flex; align-items:center; justify-content:center; background:#f7f7f8;">
+  <div style="width:300px; background:#fff; padding:24px; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.1);">
+    <h4 class="mb-3 text-center">Admin Login</h4>
+    <form id="loginForm">
+      <div class="mb-3">
+        <label class="form-label">Username</label>
+        <input type="text" id="loginUser" class="form-control" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Password</label>
+        <input type="password" id="loginPass" class="form-control" required>
+      </div>
+      <button type="submit" class="btn btn-primary w-100">Login</button>
+    </form>
+  </div>
+</div>
+
+ <!-- ADMIN PANEL -->
+  <div id="adminPanel" style="display:none;">
+    <div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar" id="sidebar" aria-hidden="false">
+      <div class="brand">GYM_ADMIN</div>
+
+      <nav id="menu" aria-label="Main navigation">
+        <a href="#" class="nav-link active" data-page="dashboard">🏠 Dashboard</a>
+        <a href="#" class="nav-link" data-page="members">👥 Members</a>
+        <a href="#" class="nav-link" data-page="trainers">💪 Trainers</a>
+        <a href="#" class="nav-link" data-page="training">🏋️ Training Activity</a>
+        <a href="#" class="nav-link" data-page="reports">📊 Reports</a>
+        <a href="#" class="nav-link" data-page="settings">⚙️ Settings</a>
+      </nav>
+
+      <hr style="margin:12px 0;border-color:var(--border)">
+      <div style="font-size:13px;color:var(--muted)">Local demo — data stored in your browser</div>
+    </div>
+
+    <!-- overlay for mobile when sidebar open -->
+    <div class="overlay" id="overlay" tabindex="-1"></div>
+
+    <!-- CONTENT -->
+    <div class="content">
+      <!-- Topbar -->
+      <div class="topbar">
+        <div style="display:flex;align-items:center;gap:12px">
+          <button id="toggleSidebar" class="btn btn-sm btn-light d-md-none" aria-label="Toggle menu">☰</button>
+          <div style="font-weight:600;font-size:18px" id="pageTitle">Dashboard</div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:8px">
+          <button class="btn btn-sm btn-ghost" title="Search">🔍</button>
+          <button class="btn btn-sm btn-ghost" title="Notifications">🔔</button>
+
+          <!-- Dark mode toggle -->
+          <div class="btn-group" role="group" aria-label="Theme">
+            <button id="themeToggle" class="btn btn-sm btn-ghost" title="Toggle theme">🌙</button>
+          </div>
+
+          <div class="rounded-circle" style="width:36px;height:36px;background:rgba(0,0,0,0.06);display:flex;align-items:center;justify-content:center">U</div>
+        </div>
+      </div>
+
+      <div class="main-inner">
+
+        <!-- PAGES -->
+        <div id="page-dashboard" class="page">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <div class="metric-card">
+                <h6>Total Members</h6>
+                <div class="big" id="metric-members">0</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="metric-card">
+                <h6>Active Trainers</h6>
+                <div class="big" id="metric-trainers">0</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="metric-card">
+                <h6>Monthly Revenue</h6>
+                <div class="big" id="metric-revenue">$0</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:16px" class="row g-3">
+            <div class="col-md-8">
+              <div class="card p-3">
+                <h6>Attendance / Activity</h6>
+                <canvas id="chart-activity" height="120"></canvas>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="card p-3">
+                <h6>Recent Registrations</h6>
+                <ul id="recent-list" class="list-group list-group-flush mt-2"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="page-members" class="page" style="display:none">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5>Members</h5>
+            <div>
+              <button class="btn btn-primary" id="addMemberBtn">+ Add Member</button>
+            </div>
+          </div>
+
+          <div class="card p-3">
+            <table class="table table-borderless align-middle">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Name</th>
+                  <th>Phone</th>
+                  <th>Membership</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="members-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="page-trainers" class="page" style="display:none">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5>Trainers</h5>
+            <div>
+              <button class="btn btn-primary" id="addTrainerBtn">+ Add Trainer</button>
+            </div>
+          </div>
+
+          <div class="card p-3">
+            <table class="table table-borderless align-middle">
+              <thead>
+                <tr>
+                  <th>#</th><th>Name</th><th>Specialty</th><th>Availability</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="trainers-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="page-training" class="page" style="display:none">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5>Training Activity</h5>
+            <div>
+              <button class="btn btn-outline-secondary" id="assignWorkoutBtn">Assign Workout</button>
+            </div>
+          </div>
+
+          <div class="card p-3">
+            <h6>Assigned Workouts</h6>
+            <table class="table table-sm">
+              <thead><tr><th>#</th><th>Member</th><th>Trainer</th><th>Workout</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="workouts-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="page-reports" class="page" style="display:none">
+          <h5>Reports</h5>
+          <div class="row g-3 mt-2">
+            <div class="col-md-6">
+              <div class="card p-3">
+                <h6>Membership by Plan</h6>
+                <canvas id="chart-membership" height="180"></canvas>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="card p-3">
+                <h6>Revenue (last 6 months)</h6>
+                <canvas id="chart-revenue" height="180"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="page-settings" class="page" style="display:none">
+          <h5>Settings</h5>
+          <div class="card p-3">
+            <div class="mb-3">
+              <label class="form-label">Gym Name</label>
+              <input id="settingGymName" class="form-control" value="My Gym">
+            </div>
+            <div>
+              <button class="btn btn-primary" id="saveSettingsBtn">Save</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Modals -->
+  <div class="modal fade" id="memberModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-content">
+        <form id="memberForm">
+          <div class="modal-header"><h5 class="modal-title">Add Member</h5></div>
+          <div class="modal-body">
+            <input type="hidden" id="memberId">
+            <div class="mb-2">
+              <label class="form-label">Name</label>
+              <input id="memberName" required class="form-control" />
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Phone</label>
+              <input id="memberPhone" class="form-control" />
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Membership</label>
+              <select id="memberPlan" class="form-select">
+                <option>Monthly</option>
+                <option>Quarterly</option>
+                <option>Yearly</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button class="btn btn-primary" type="submit">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="trainerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-content">
+        <form id="trainerForm">
+          <div class="modal-header"><h5 class="modal-title">Add Trainer</h5></div>
+          <div class="modal-body">
+            <input type="hidden" id="trainerId">
+            <div class="mb-2">
+              <label class="form-label">Name</label>
+              <input id="trainerName" required class="form-control" />
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Specialty</label>
+              <input id="trainerSpecialty" class="form-control" />
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Availability</label>
+              <input id="trainerAvail" placeholder="Mon-Fri 6-10am" class="form-control" />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button class="btn btn-primary" type="submit">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="assignModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <form id="assignForm">
+          <div class="modal-header"><h5 class="modal-title">Assign Workout</h5></div>
+          <div class="modal-body">
+            <div class="mb-2">
+              <label class="form-label">Member</label>
+              <select id="assignMember" class="form-select" required></select>
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Trainer</label>
+              <select id="assignTrainer" class="form-select" required></select>
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Workout (short note)</label>
+              <input id="assignWorkout" class="form-control" required />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button class="btn btn-primary" type="submit">Assign</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- APP SCRIPT -->
+  <script>
+    // Simple login demo
+    const DEMO_USER = {username:'admin', password:'1234'};
+    const loginPage = document.getElementById('loginPage');
+    const adminPanel = document.getElementById('adminPanel');
+    const loginForm = document.getElementById('loginForm');
+
+    loginForm.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const user = document.getElementById('loginUser').value.trim();
+      const pass = document.getElementById('loginPass').value.trim();
+      if(user === DEMO_USER.username && pass === DEMO_USER.password){
+        loginPage.style.display = 'none';
+        adminPanel.style.display = 'block';
+        showPage('dashboard');
+      } else alert('Invalid username or password');
+    });
+
+    /***********************
+     * Simple SPA + UI logic
+     ***********************/
+    const pages = ['dashboard','members','trainers','training','reports','settings'];
+    const navLinks = document.querySelectorAll('.nav-link');
+    const pageTitle = document.getElementById('pageTitle');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    const toggleSidebarBtn = document.getElementById('toggleSidebar');
+    const themeToggleBtn = document.getElementById('themeToggle');
+
+    function showPage(page){
+      pages.forEach(p=>{
+        const el = document.getElementById('page-' + p);
+        if(el) el.style.display = (p===page)?'block':'none';
+      });
+      navLinks.forEach(a=> a.classList.toggle('active', a.dataset.page===page));
+      pageTitle.textContent = page[0].toUpperCase()+page.slice(1);
+      refreshMetrics();
+      if(page==='reports') drawReports();
+      if(page==='dashboard') drawDashboardChart();
+    }
+
+    navLinks.forEach(a=>{
+      a.addEventListener('click', e=>{
+        e.preventDefault();
+        // on small screens close sidebar after click
+        if(window.matchMedia('(max-width:900px)').matches){
+          closeSidebar();
+        }
+        showPage(a.dataset.page);
+      });
+    });
+
+    // Sidebar open/close for small screens
+    function openSidebar(){
+      sidebar.classList.remove('hidden');
+      sidebar.style.transform = 'translateX(0)';
+      overlay.classList.add('show');
+    }
+    function closeSidebar(){
+      sidebar.classList.add('hidden');
+      overlay.classList.remove('show');
+    }
+
+    toggleSidebarBtn.addEventListener('click', (e)=>{
+      if(sidebar.classList.contains('hidden')) openSidebar();
+      else closeSidebar();
+    });
+    overlay.addEventListener('click', closeSidebar);
+    // Ensure sidebar hidden by default on small screens
+    if(window.matchMedia('(max-width:900px)').matches){
+      sidebar.classList.add('hidden');
+    }
+
+    /***********************
+     * LocalStorage & Init Data
+     ***********************/
+    const STORAGE_KEYS = {
+      members: 'gym_members_v1',
+      trainers: 'gym_trainers_v1',
+      workouts: 'gym_workouts_v1',
+      settings: 'gym_settings_v1',
+      theme: 'gym_theme_v1'
+    };
+
+    function load(key){ try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch(e){ return []; } }
+    function save(key, items){ localStorage.setItem(key, JSON.stringify(items)); }
+
+    // seed data if empty
+    if(!localStorage.getItem(STORAGE_KEYS.members)){
+      save(STORAGE_KEYS.members, [
+        {id:1,name:'Ajay Mehra', phone:'+91 98765 43210', plan:'Monthly', created: Date.now()},
+        {id:2,name:'Vijay Kumar', phone:'+91 91234 56789', plan:'Yearly', created: Date.now()-86400000}
+      ]);
+    }
+    if(!localStorage.getItem(STORAGE_KEYS.trainers)){
+      save(STORAGE_KEYS.trainers, [
+        {id:1,name:'Meena Sharma', specialty:'Yoga', avail:'Mon-Wed-Fri 7-9am'},
+        {id:2,name:'Rahul Singh', specialty:'Strength', avail:'Tue-Thu 6-8pm'}
+      ]);
+    }
+    if(!localStorage.getItem(STORAGE_KEYS.workouts)){
+      save(STORAGE_KEYS.workouts, []);
+    }
+
+    /***********************
+     * MEMBERS
+     ***********************/
+    const membersTbody = document.getElementById('members-tbody');
+    function escapeHtml(str=''){ return String(str).replace(/[&<>"']/g, (m)=> ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+    function renderMembers(){
+      const members = load(STORAGE_KEYS.members);
+      membersTbody.innerHTML = '';
+      members.forEach((m, i)=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${i+1}</td>
+                        <td>${escapeHtml(m.name)}</td>
+                        <td>${escapeHtml(m.phone||'—')}</td>
+                        <td>${escapeHtml(m.plan||'—')}</td>
+                        <td class="table-actions">
+                          <button class="btn btn-sm btn-outline-primary me-1" data-id="${m.id}" data-action="edit">Edit</button>
+                          <button class="btn btn-sm btn-outline-danger" data-id="${m.id}" data-action="delete">Delete</button>
+                        </td>`;
+        membersTbody.appendChild(tr);
+      });
+    }
+
+    const memberModal = new bootstrap.Modal(document.getElementById('memberModal'));
+    document.getElementById('addMemberBtn').addEventListener('click', ()=> openMemberModal());
+
+    membersTbody.addEventListener('click', (e)=>{
+      const btn = e.target.closest('button');
+      if(!btn) return;
+      const id = Number(btn.dataset.id);
+      const action = btn.dataset.action;
+      if(action==='edit') openMemberModal(id);
+      if(action==='delete'){
+        if(confirm('Delete this member?')){
+          const members = load(STORAGE_KEYS.members).filter(x=>x.id !== id);
+          save(STORAGE_KEYS.members, members);
+          renderMembers();
+          refreshMetrics();
+        }
+      }
+    });
+
+    function openMemberModal(id=null){
+      document.getElementById('memberForm').reset();
+      document.getElementById('memberId').value = id || '';
+      if(id){
+        const member = load(STORAGE_KEYS.members).find(x=>x.id===id);
+        if(member){
+          document.getElementById('memberName').value = member.name;
+          document.getElementById('memberPhone').value = member.phone || '';
+          document.getElementById('memberPlan').value = member.plan || 'Monthly';
+        }
+        document.querySelector('#memberModal .modal-title').textContent = 'Edit Member';
+      } else {
+        document.querySelector('#memberModal .modal-title').textContent = 'Add Member';
+      }
+      memberModal.show();
+    }
+
+    document.getElementById('memberForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const id = document.getElementById('memberId').value;
+      const name = document.getElementById('memberName').value.trim();
+      const phone = document.getElementById('memberPhone').value.trim();
+      const plan = document.getElementById('memberPlan').value;
+      let members = load(STORAGE_KEYS.members);
+      if(id){
+        members = members.map(m => m.id == id ? {...m, name, phone, plan} : m);
+      } else {
+        const newId = members.length ? Math.max(...members.map(x=>x.id))+1 : 1;
+        members.push({id:newId, name, phone, plan, created: Date.now()});
+      }
+      save(STORAGE_KEYS.members, members);
+      memberModal.hide();
+      renderMembers();
+      refreshMetrics();
+    });
+
+    /***********************
+     * TRAINERS
+     ***********************/
+    const trainersTbody = document.getElementById('trainers-tbody');
+
+    function renderTrainers(){
+      const trainers = load(STORAGE_KEYS.trainers);
+      trainersTbody.innerHTML = '';
+      trainers.forEach((t, i)=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${i+1}</td>
+                        <td>${escapeHtml(t.name)}</td>
+                        <td>${escapeHtml(t.specialty||'—')}</td>
+                        <td>${escapeHtml(t.avail||'—')}</td>
+                        <td class="table-actions">
+                          <button class="btn btn-sm btn-outline-primary me-1" data-id="${t.id}" data-action="edit">Edit</button>
+                          <button class="btn btn-sm btn-outline-danger" data-id="${t.id}" data-action="delete">Delete</button>
+                        </td>`;
+        trainersTbody.appendChild(tr);
+      });
+    }
+
+    const trainerModal = new bootstrap.Modal(document.getElementById('trainerModal'));
+    document.getElementById('addTrainerBtn').addEventListener('click', ()=> openTrainerModal());
+
+    trainersTbody.addEventListener('click', (e)=>{
+      const btn = e.target.closest('button');
+      if(!btn) return;
+      const id = Number(btn.dataset.id);
+      const action = btn.dataset.action;
+      if(action==='edit') openTrainerModal(id);
+      if(action==='delete'){
+        if(confirm('Delete this trainer?')){
+          const trainers = load(STORAGE_KEYS.trainers).filter(x=>x.id !== id);
+          save(STORAGE_KEYS.trainers, trainers);
+          renderTrainers();
+          refreshMetrics();
+        }
+      }
+    });
+
+    function openTrainerModal(id=null){
+      document.getElementById('trainerForm').reset();
+      document.getElementById('trainerId').value = id || '';
+      if(id){
+        const t = load(STORAGE_KEYS.trainers).find(x=>x.id===id);
+        if(t){
+          document.getElementById('trainerName').value = t.name;
+          document.getElementById('trainerSpecialty').value = t.specialty || '';
+          document.getElementById('trainerAvail').value = t.avail || '';
+        }
+        document.querySelector('#trainerModal .modal-title').textContent = 'Edit Trainer';
+      } else {
+        document.querySelector('#trainerModal .modal-title').textContent = 'Add Trainer';
+      }
+      trainerModal.show();
+    }
+
+    document.getElementById('trainerForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const id = document.getElementById('trainerId').value;
+      const name = document.getElementById('trainerName').value.trim();
+      const specialty = document.getElementById('trainerSpecialty').value.trim();
+      const avail = document.getElementById('trainerAvail').value.trim();
+      let trainers = load(STORAGE_KEYS.trainers);
+      if(id){
+        trainers = trainers.map(t => t.id == id ? {...t, name, specialty, avail} : t);
+      } else {
+        const newId = trainers.length ? Math.max(...trainers.map(x=>x.id))+1 : 1;
+        trainers.push({id:newId, name, specialty, avail});
+      }
+      save(STORAGE_KEYS.trainers, trainers);
+      trainerModal.hide();
+      renderTrainers();
+      refreshMetrics();
+    });
+
+    /***********************
+     * WORKOUTS
+     ***********************/
+    const workoutsTbody = document.getElementById('workouts-tbody');
+    const assignModal = new bootstrap.Modal(document.getElementById('assignModal'));
+
+    document.getElementById('assignWorkoutBtn').addEventListener('click', ()=>{
+      populateAssignSelects();
+      assignModal.show();
+    });
+
+    function populateAssignSelects(){
+      const members = load(STORAGE_KEYS.members);
+      const trainers = load(STORAGE_KEYS.trainers);
+      const memberSelect = document.getElementById('assignMember');
+      const trainerSelect = document.getElementById('assignTrainer');
+
+      memberSelect.innerHTML = members.length ? members.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('') : '<option disabled>No members</option>';
+      trainerSelect.innerHTML = trainers.length ? trainers.map(t => `<option value="${t.id}">${escapeHtml(t.name)}</option>`).join('') : '<option disabled>No trainers</option>';
+      document.getElementById('assignWorkout').value = '';
+    }
+
+    document.getElementById('assignForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const mid = Number(document.getElementById('assignMember').value);
+      const tid = Number(document.getElementById('assignTrainer').value);
+      const note = document.getElementById('assignWorkout').value.trim();
+      const workouts = load(STORAGE_KEYS.workouts);
+      const newId = workouts.length ? Math.max(...workouts.map(w=>w.id))+1 : 1;
+      workouts.push({id:newId, memberId:mid, trainerId:tid, workout:note, status:'Assigned', assignedAt:Date.now()});
+      save(STORAGE_KEYS.workouts, workouts);
+      assignModal.hide();
+      renderWorkouts();
+      refreshMetrics();
+    });
+
+    workoutsTbody.addEventListener('click', (e)=>{
+      const btn = e.target.closest('button');
+      if(!btn) return;
+      const id = Number(btn.dataset.id);
+      const action = btn.dataset.action;
+      let workouts = load(STORAGE_KEYS.workouts);
+      if(action==='complete'){
+        workouts = workouts.map(w => w.id===id ? {...w, status:'Completed'} : w);
+        save(STORAGE_KEYS.workouts, workouts);
+        renderWorkouts();
+        refreshMetrics();
+      }
+      if(action==='delete'){
+        if(confirm('Remove this workout?')){
+          workouts = workouts.filter(w => w.id !== id);
+          save(STORAGE_KEYS.workouts, workouts);
+          renderWorkouts();
+          refreshMetrics();
+        }
+      }
+    });
+
+    function renderWorkouts(){
+      const workouts = load(STORAGE_KEYS.workouts);
+      const members = load(STORAGE_KEYS.members);
+      const trainers = load(STORAGE_KEYS.trainers);
+      workoutsTbody.innerHTML = workouts.map((w, i) => {
+        const mem = members.find(m=>m.id===w.memberId)?.name || 'Unknown';
+        const trn = trainers.find(t=>t.id===w.trainerId)?.name || 'Unknown';
+        return `<tr>
+          <td>${i+1}</td>
+          <td>${escapeHtml(mem)}</td>
+          <td>${escapeHtml(trn)}</td>
+          <td>${escapeHtml(w.workout)}</td>
+          <td>${escapeHtml(w.status)}</td>
+          <td>
+            ${w.status!=='Completed'?`<button class="btn btn-sm btn-success me-1" data-id="${w.id}" data-action="complete">Complete</button>`:''}
+            <button class="btn btn-sm btn-outline-danger" data-id="${w.id}" data-action="delete">Delete</button>
+          </td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="6" class="text-muted">No workouts assigned yet.</td></tr>';
+    }
+
+    /***********************
+     * CHARTS
+     ***********************/
+    let dashboardChart=null, membershipChart=null, revenueChart=null;
+
+    function drawDashboardChart(){
+      const ctx = document.getElementById('chart-activity').getContext('2d');
+      const sampleLabels = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+      // Use consistent data derived from workouts or members length for predictability
+      const base = Math.max(3, load(STORAGE_KEYS.members).length);
+      const sampleData = sampleLabels.map((_,i)=> Math.floor(base + i*2 + Math.random()*6));
+      if(dashboardChart) dashboardChart.destroy();
+      dashboardChart = new Chart(ctx, {
+        type:'line',
+        data:{ labels: sampleLabels, datasets:[{label:'Attendance', data: sampleData, fill:true, tension:0.35, backgroundColor: getRGBA(50,115,220,0.12), borderColor: getRGBA(50,115,220,1)}] },
+        options:{ plugins:{ legend:{display:false} }, scales:{ y:{ beginAtZero:true } } }
+      });
+    }
+
+    function drawReports(){
+      const members = load(STORAGE_KEYS.members);
+      const plans = members.reduce((acc,m)=>{ acc[m.plan] = (acc[m.plan]||0)+1; return acc; }, {});
+      const planLabels = Object.keys(plans);
+      const planData = planLabels.map(k=>plans[k]);
+
+      const ctxM = document.getElementById('chart-membership').getContext('2d');
+      if(membershipChart) membershipChart.destroy();
+      membershipChart = new Chart(ctxM, {
+        type:'doughnut',
+        data:{ labels: planLabels.length?planLabels:['No data'], datasets:[{data: planData.length?planData:[1], backgroundColor: generatePalette(planLabels.length?planLabels.length:1)}] },
+        options:{ plugins:{ legend:{position:'bottom'} } }
+      });
+
+      const months = ['May','Jun','Jul','Aug','Sep','Oct'];
+      const revenue = months.map((_,i)=> Math.floor(2000 + (load(STORAGE_KEYS.members).length * 50) + Math.random()*3000));
+      const ctxR = document.getElementById('chart-revenue').getContext('2d');
+      if(revenueChart) revenueChart.destroy();
+      revenueChart = new Chart(ctxR, {
+        type:'bar',
+        data:{ labels: months, datasets:[{label:'Revenue $', data: revenue, backgroundColor: getRGBA(60,160,80,0.85)}] },
+        options:{ plugins:{ legend:{display:false}}, scales:{ y:{ beginAtZero:true }} }
+      });
+    }
+
+    // helpers for chart colors
+    function getRGBA(r,g,b,a){ return `rgba(${r},${g},${b},${a})`; }
+    function generatePalette(n){
+      const base = [[99,102,241],[16,185,129],[239,68,68],[249,115,22],[14,165,233]];
+      const res = [];
+      for(let i=0;i<n;i++){
+        const c = base[i % base.length];
+        res.push(getRGBA(c[0],c[1],c[2],0.85));
+      }
+      return res;
+    }
+
+    /***********************
+     * METRICS + RECENT
+     ***********************/
+    function refreshMetrics(){
+      const members = load(STORAGE_KEYS.members);
+      const trainers = load(STORAGE_KEYS.trainers);
+      const workouts = load(STORAGE_KEYS.workouts);
+      document.getElementById('metric-members').textContent = members.length;
+      document.getElementById('metric-trainers').textContent = trainers.length;
+      const revenue = members.length * 25;
+      document.getElementById('metric-revenue').textContent = '$' + revenue.toLocaleString();
+
+      const recentList = document.getElementById('recent-list');
+      const recent = [...members].sort((a,b)=>b.created - a.created).slice(0,5);
+      recentList.innerHTML = recent.map(m=>`<li class="list-group-item d-flex justify-content-between align-items-center">${escapeHtml(m.name)} <div class="small text-muted">${formatDate(m.created)}</div></li>`).join('') || '<li class="list-group-item text-muted">No recent</li>';
+
+      renderMembers();
+      renderTrainers();
+      renderWorkouts();
+    }
+
+    function formatDate(ts){ if(!ts) return ''; const d = new Date(ts); return d.toLocaleString(); }
+
+    /***********************
+     * SETTINGS
+     ***********************/
+    document.getElementById('saveSettingsBtn').addEventListener('click', ()=>{
+      const s = { gymName: document.getElementById('settingGymName').value || 'My Gym' };
+      localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(s));
+      alert('Settings saved locally.');
+    });
+    (function loadSettings(){
+      const s = JSON.parse(localStorage.getItem(STORAGE_KEYS.settings) || '{}');
+      if(s.gymName) document.getElementById('settingGymName').value = s.gymName;
+    })();
+
+    /***********************
+     * THEME (Dark Mode) - saved in localStorage
+     ***********************/
+    function setTheme(theme){
+      if(theme === 'dark') document.body.classList.add('dark');
+      else document.body.classList.remove('dark');
+      localStorage.setItem(STORAGE_KEYS.theme, theme);
+      // update icon
+      themeToggleBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
+      // re-draw charts to adapt subtle color changes
+      if(dashboardChart) drawDashboardChart();
+      if(membershipChart || revenueChart) drawReports();
+    }
+
+    // load saved theme on start
+    (function initTheme(){
+      const saved = localStorage.getItem(STORAGE_KEYS.theme) || 'light';
+      setTheme(saved);
+    })();
+
+    themeToggleBtn.addEventListener('click', ()=>{
+      const current = document.body.classList.contains('dark') ? 'dark' : 'light';
+      setTheme(current === 'dark' ? 'light' : 'dark');
+    });
+
+    /***********************
+     * INITIALIZE APP
+     ***********************/
+    // Show dashboard at start
+    showPage('dashboard');
+    refreshMetrics();
+    drawDashboardChart();
+
+    // re-evaluate sidebar on resize (close on mobile)
+    window.addEventListener('resize', ()=>{
+      if(window.matchMedia('(max-width:900px)').matches){
+        sidebar.classList.add('hidden');
+      } else {
+        sidebar.classList.remove('hidden');
+        overlay.classList.remove('show');
+      }
+    });
+
+    // small helper: ensure populateAssignSelects is available when assign modal opened
+    document.getElementById('assignWorkoutBtn').addEventListener('click', populateAssignSelects);
+  </script>
+</body>
+</html>
+

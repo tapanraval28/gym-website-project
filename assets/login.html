@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | Royal Fitness</title>
+
+  <!-- Icons & Fonts -->
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="auth.css">
+</head>
+<body>
+  <div class="auth-container">
+    <div class="auth-box">
+      <h2>Welcome Back 💪</h2>
+      <p>Login to continue your fitness journey</p>
+      
+
+      <form id="loginForm">
+        <div class="input-group">
+          <i class='bx bx-envelope'></i>
+          <input type="email" id="email" placeholder="Email" required>
+        </div>
+
+        <div class="input-group">
+          <i class='bx bx-lock'></i>
+          <input type="password" id="password" placeholder="Password" required>
+        </div>
+
+        <button type="submit" class="btn">Login</button>
+        <p class="switch">Don’t have an account? <a href="signup.html">Sign Up</a></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ✅ Script (keep this at bottom, not in <head>) -->
+  <script>
+    document.getElementById("loginForm").addEventListener("submit", function(e){
+  e.preventDefault(); // Prevent form from submitting normally
+  alert("Login successful!");
+
+      // (optional check)
+      const email = document.getElementById("email").value.trim();
+      const pass  = document.getElementById("password").value.trim();
+
+      if(email === "" || pass === ""){
+        alert("Please enter both email and password!");
+        return;
+      }
+
+      // ✅ mark login successful
+      alert("Login successful!");
+
+      // Save login state
+  localStorage.setItem("isLoggedIn", "true");
+
+       // Redirect to homepage
+  window.location.href = "home.html";
+});
+
+  </script>
+</body>
+</html>

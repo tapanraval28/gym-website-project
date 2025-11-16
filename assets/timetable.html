@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Class Timetable</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f8f8f8;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    table {
+      width: 80%;
+      margin: 20px auto;
+      border-collapse: collapse;
+      background: #fff;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    th, td {
+      padding: 12px;
+      text-align: center;
+      border: 1px solid #ddd;
+    }
+    th {
+      background-color: #333;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <h1>Gym Class Timetable</h1>
+  <table>
+    <tr>
+      <th>Time</th>
+      <th>Monday</th>
+      <th>Tuesday</th>
+      <th>Wednesday</th>
+      <th>Thursday</th>
+      <th>Friday</th>
+    </tr>
+    <tr>
+      <td>6:00 - 7:00 AM</td>
+      <td>Yoga</td>
+      <td>Cardio</td>
+      <td>Strength</td>
+      <td>Yoga</td>
+      <td>Cardio</td>
+    </tr>
+    <tr>
+      <td>7:00 - 8:00 AM</td>
+      <td>Strength</td>
+      <td>Yoga</td>
+      <td>Cardio</td>
+      <td>Strength</td>
+      <td>Yoga</td>
+    </tr>
+    <tr>
+      <td>8:00 - 9:00 AM</td>
+      <td>Cardio</td>
+      <td>Strength</td>
+      <td>Yoga</td>
+      <td>Cardio</td>
+      <td>Strength</td>
+    </tr>
+  </table>
+
+  <!-- Script to show selected plan -->
+  <script>
+    // Get the plan name from the URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const plan = urlParams.get('plan');
+
+    if (plan) {
+      // Add a heading at the top showing which plan is chosen
+      const heading = document.querySelector('h1');
+      heading.textContent = `Timetable for ${plan} Plan`;
+    }
+  </script>
+</body>
+</html>

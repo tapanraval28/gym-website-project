@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Royal Fitness</title>
+
+  <!-- Boxicons -->
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+
+  <!-- Google font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <a href="#home" class="logo">Royal <span>Fitness</span></a>
+
+    <div class="bx bx-menu" id="menu-icon"></div>
+
+    <nav class="navbar" id="navbar">
+      <a href="#home" class="nav-link">Home</a>
+      <a href="#services" class="nav-link">Services</a>
+      <a href="#about" class="nav-link">About</a>
+      <a href="#plans" class="nav-link">Pricing</a>
+      <a href="#review" class="nav-link">Review</a>
+      <a href="#contact" class="nav-link">Contact</a>
+    </nav>
+    
+<div class="top-btn">
+  <a href="login.html" class="nav-btn">Login</a>
+  <a href="signup.html" class="nav-btn outline">Sign Up</a>
+  <a href="#" class="nav-btn btn-danger" id="logoutBtn" style="display: none;">Logout</a>
+</div>
+  </header>
+
+  <!-- Home -->
+  <section class="home" id="home">
+    <div class="home-inner container">
+      <div class="home-text">
+        <h3>Build Your</h3>
+        <h1>Dream Physique</h1>
+        <h3><span class="multiple-text">Bodybuilding • Strength • Cardio</span></h3>
+        <p>Professional trainers, modern equipment, friendly community — start your fitness journey today.</p>
+        <div class="home-cta">
+          <a class="btn" href="#plans">Join Us</a>
+          <a class="btn outline" href="#about">Book a Free Class</a>
+        </div>
+      </div>
+
+      <div class="home-image">
+        <!-- Update image path in assets folder -->
+        <img src="../GYM_Website_Images/heroImage.png" alt="Gym Hero">
+      </div>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section class="services section" id="services">
+    <div class="container">
+      <h2 class="heading">Our <span>Services</span></h2>
+      <div class="services-grid">
+        <div class="service-card">
+          <img src="../GYM_Website_Images/50.jpg" alt="Physical Fitness">
+          <h4>Physical Fitness</h4>
+          <p>Personal training and group classes to suit all levels.</p>
+        </div>
+        <div class="service-card">
+          <img src="../GYM_Website_Images/51.jpg" alt="Weight Gain">
+          <h4>Weight Gain</h4>
+          <p>Guided nutrition & hypertrophy programs.</p>
+        </div>
+        <div class="service-card">
+          <img src="../GYM_Website_Images/52.jpg" alt="Strength Training">
+          <h4>Strength Training</h4>
+          <p>Progressive strength programs for steady gains.</p>
+        </div>
+        <div class="service-card">
+          <img src="../GYM_Website_Images/53.jpg" alt="Fat Loss">
+          <h4>Fat Loss</h4>
+          <p>Sustainable fat loss plans with tracking.</p>
+        </div>
+        <div class="service-card">
+          <img src="../GYM_Website_Images/54.jpg" alt="Weightlifting">
+          <h4>Weightlifting</h4>
+          <p>Technique coaching & powerlifting routines.</p>
+        </div>
+        <div class="service-card">
+          <img src="../GYM_Website_Images/55.jpg" alt="Running">
+          <h4>Running</h4>
+          <p>Endurance & speed training for runners.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About -->
+<section class="about section" id="about">
+  <div class="container about-grid">
+    <div class="about-content">
+      <h2 class="heading">Why <span>Choose Us?</span></h2>
+      <p>Our diverse membership creates a friendly and supportive atmosphere — make friends, stay motivated, and reach your goals.</p>
+      <ul>
+        <li>Certified trainers</li>
+        <li>Modern equipment</li>
+        <li>Flexible timings</li>
+      </ul>
+      <!-- Centered Button -->
+      <div style="text-align: center; margin-top: 20px;">
+        <a href="timetable.html" class="btn">Book a Free Class</a>
+      </div>
+    </div>
+  </div>  
+</section>
+
+  <!-- Plans / Pricing -->
+<section class="plans section" id="plans">
+  <div class="container">
+    <h2 class="heading">Pricing <span>Plans</span></h2>
+    <div class="plans-grid">
+      <div class="plan-card">
+        <h3>Basic</h3>
+        <p class="price">₹799 / mo</p>
+        <ul>
+          <li>Gym access</li>
+          <li>One group class/week</li>
+          <li>Locker</li>
+        </ul>
+        <a class="btn" href="timetable.html?plan=Basic">Choose</a>
+      </div>
+      <div class="plan-card popular">
+        <h3>Standard</h3>
+        <p class="price">₹1,299 / mo</p>
+        <ul>
+          <li>All Basic features</li>
+          <li>3 group classes/week</li>
+          <li>1 PT session / mo</li>
+        </ul>
+        <a class="btn" href="timetable.html?plan=Standard">Choose</a>
+      </div>
+      <div class="plan-card">
+        <h3>Premium</h3>
+        <p class="price">₹2,499 / mo</p>
+        <ul>
+          <li>Unlimited classes</li>
+          <li>4 PT sessions / mo</li>
+          <li>Nutrition plan</li>
+        </ul>
+        <a class="btn" href="timetable.html?plan=Premium">Choose</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+  <!-- Reviews -->
+<section class="review section" id="review">
+  <div class="container">
+    <h2 class="heading">Member <span>Reviews</span></h2>
+    <div class="review-grid">
+      <div class="review-card">
+        <img src="../GYM_Website_Images/1.jpg" alt="Max" class="member-img">
+        <p>"Great trainers, clean gym — I feel stronger already!"</p>
+        <h4>— Max</h4>
+      </div>
+      <div class="review-card">
+        <img src="../GYM_Website_Images/2.jpg" alt="Brock" class="member-img">
+        <p>"Friendly atmosphere & flexible timings."</p>
+        <h4>— Brock</h4>
+      </div>
+      <div class="review-card">
+        <img src="../GYM_Website_Images/3.jpg" alt="Ash" class="member-img">
+        <p>"Good equipment and personalised help."</p>
+        <h4>— Ash</h4>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+  <!-- Contact / Footer -->
+  <footer id="contact" class="footer">
+    <div class="container footer-grid">
+      <div>
+        <a class="logo">Royal <span>Fitness</span></a>
+        <p>Train harder. Live healthier.</p>
+        <div class="social">
+          <a href="#" aria-label="instagram"><i class='bx bxl-instagram'></i></a>
+          <a href="#" aria-label="facebook"><i class='bx bxl-facebook'></i></a>
+          <a href="#" aria-label="twitter"><i class='bx bxl-twitter'></i></a>
+        </div>
+      </div>
+
+      <div>
+        <h4>Contact</h4>
+        <p>Email: hello@royalfitness.com</p>
+        <p>Phone: +91 98765 43210</p>
+      </div>
+
+      <div>
+        <h4>Opening Hours</h4>
+        <p>Mon - Sat: 5:00 AM - 11:00 PM</p>
+        <p>Sunday: 7:00 AM - 9:00 PM</p>
+      </div>
+    </div>
+
+    <div class="copyright" style="text-align: center;">
+  © 2025 Royal Fitness. All rights reserved.
+</div>
+
+  <!-- Script -->
+  <script src="script.js"></script>
+</body>
+</html>
+

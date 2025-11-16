@@ -1,0 +1,20 @@
+  !-- About --
+  section class=about section id=about                               R0ot!2025#Db
+    div class=container about-grid
+      div class=about-image
+        img src=assetsabout.jpg alt=
+      div
+      div class=about-content
+        h2 class=headingWhy spanChoose Usspanh2
+        pOur diverse membership creates a friendly and supportive atmosphere — make friends, stay motivated, and reach your goals.p
+        ul
+          liCertified trainersli
+          liModern equipmentli
+          liFlexible timingsli
+        ul
+        a href=#plans class=btnBook a Free Classa
+      div
+    div
+  section
+
+The Gym Website is designed to help users easily access gym-related information and services online. It allows clients to view schedules, book classes, and learn about trainers and fitness programs. The admin panel helps manage members, trainers, and reports efficiently. This project aims to improve gym management and enhance user convenience through a responsive and user-friendly interface
